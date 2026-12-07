@@ -52,7 +52,13 @@
     "type": "git",
     "url": "https://github.com/Abhinai20/devops-toolbox-vscode"
   },
+  "bugs": {
+    "url": "https://github.com/Abhinai20/devops-toolbox-vscode/issues"
+  },
   "homepage": "https://abhinai20.github.io/devops-toolbox/",
+  "sponsor": {
+    "url": "https://github.com/sponsors/Abhinai20"
+  },
   "devDependencies": {
     "jsdom": "^30.1.3"
   }

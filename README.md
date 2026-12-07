@@ -56,6 +56,12 @@ npm test        # 20 checks in a real DOM
 npm run package # produce the .vsix
 ```
 
+## Support this extension
+
+It is free, MIT-licensed, and has no telemetry, no ads and no paid tier. If it saves you a trip to a paste-your-token-into-a-website tool, you can [sponsor it on GitHub](https://github.com/sponsors/Abhinai20).
+
+Found a bug or want a 37th tool? [Open an issue](https://github.com/Abhinai20/devops-toolbox-vscode/issues).
+
 ## Licence
 
 MIT.
