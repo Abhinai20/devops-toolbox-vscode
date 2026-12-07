@@ -1,73 +1,58 @@
 # Publishing
 
 `npm run preflight` checks everything that can be checked without an account.
-It currently reports two blockers, and both need you — neither can be
-automated away.
 
-## Two registries, not one
+## One registry: Open VSX
 
-This matters more than it sounds: **the VS Code Marketplace and Open VSX are
-separate, and the forks only read Open VSX.**
+**The VS Code Marketplace is deliberately not a target.** It is the only
+registry Microsoft runs, and it authenticates publishers with nothing but an
+Azure DevOps Personal Access Token — there is no GitHub login and no plain
+Microsoft-account path. That account requirement buys nothing here:
 
-| Registry | Who installs from it |
-|---|---|
-| **VS Code Marketplace** | Microsoft's VS Code only |
-| **Open VSX** | Cursor, VSCodium, Windsurf, Gitpod, Theia |
+| Registry | Who installs from it | Auth |
+|---|---|---|
+| **Open VSX** | **Cursor**, VSCodium, Windsurf, Gitpod, Theia | GitHub |
+| VS Code Marketplace | Microsoft's VS Code only | Azure DevOps PAT |
 
-You use Cursor. If you publish only to the Marketplace, you will not be able
-to install your own extension from inside your own editor. Publish to both.
+You use **Cursor**, which cannot install from the Marketplace at all. So the
+registry that needs an Azure account is the one registry your own editor
+cannot read. Open VSX also has far less search competition — for a project
+whose whole point is borrowing distribution, it is the one that matters.
 
-Open VSX is the easier of the two and has far less competition in search —
-for a project whose whole point is borrowing distribution, it is arguably the
-one that matters.
+If you ever want the Marketplace too, it is additive: create the Azure DevOps
+org then, and run `npx @vscode/vsce publish` alongside. Nothing here blocks it.
 
-## 1. Open VSX
+## 1. Get an Open VSX token
 
-1. Sign in at <https://open-vsx.org> with GitHub.
-2. Settings → Access Tokens → generate one. Treat it like a password; don't
-   paste it into a chat window. Put it in your environment instead:
-   `$env:OVSX_PAT = "<token>"` (PowerShell, current session only).
-3. Claim the namespace and publish:
+1. Sign in at <https://open-vsx.org> with **GitHub**.
+2. You will be asked to sign the **Eclipse Foundation Publisher Agreement**.
+   This needs a free Eclipse account with the same email as your GitHub
+   account — one form, no payment, no Microsoft or Azure anything.
+3. Settings → Access Tokens → generate one. Treat it like a password; **don't
+   paste it into a chat window**. Put it in your environment instead:
+
+```powershell
+$env:OVSX_PAT = "<token>"   # PowerShell, current session only
+```
+
+## 2. Claim the namespace
+
+The namespace must match the `publisher` field in `package.json` (`abhinai20`).
 
 ```sh
 npx --yes ovsx create-namespace abhinai20 -p $env:OVSX_PAT
-npm run build && npm test
-npx --yes ovsx publish devops-toolbox-0.1.0.vsix -p $env:OVSX_PAT
 ```
 
-The namespace must match the `publisher` field in `package.json`.
+Preflight checks this and fails until it exists.
 
-## 2. VS Code Marketplace
-
-1. Create an Azure DevOps organisation at <https://dev.azure.com> (free; a
-   Microsoft account is enough).
-2. User settings → Personal Access Tokens → New Token:
-   - **Organization:** All accessible organizations ← the usual mistake; a
-     single-org token fails with a confusing 401
-   - **Scopes:** Custom defined → Marketplace → **Manage**
-3. Create the publisher at <https://marketplace.visualstudio.com/manage>. The
-   publisher ID must match `publisher` in `package.json` (currently
-   `abhinai20`, which is not yet registered).
-4. Log in once, then publish:
+## 3. Publish
 
 ```sh
-npx --yes @vscode/vsce login abhinai20   # prompts for the PAT, stores it
-npm run publish                           # build + test + preflight + publish
+npm run publish          # build + test + preflight, then ovsx publish
 ```
 
-## 3. Before either
-
-Fix the second preflight blocker — `package.json` points `repository` at
-`https://github.com/Abhinai20/devops-toolbox-vscode`, which doesn't exist. A
-dead "Repository" link is the first thing on a new listing that makes it look
-abandoned. Either:
-
-```sh
-git init && git add . && git commit -m "DevOps Toolbox for VS Code"
-gh repo create devops-toolbox-vscode --public --source=. --push
-```
-
-…or delete the `repository` block from `package.json`.
+If `ovsx` does not pick the token up from the environment, pass it
+explicitly: `npx --yes ovsx publish -p $env:OVSX_PAT`.
 
 ## Versions are permanent
 
@@ -80,7 +65,7 @@ preflight first, and why it refuses to proceed while any blocker stands.
 
 ```sh
 npm version patch     # or minor / major
-npm run publish       # and the ovsx publish line above, for the forks
+npm run publish
 ```
 
 Re-run `npm run build` after any change to the website — the tools live

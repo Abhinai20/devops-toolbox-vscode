@@ -42,13 +42,17 @@ function head(url) {
   if (/REPLACE|YOUR_PUBLISHER/i.test(pkg.publisher)) {
     fail('publisher is still the placeholder', 'set "publisher" in package.json to your registered name');
   } else {
-    const status = await head(`https://marketplace.visualstudio.com/publishers/${pkg.publisher}`);
-    if (status === 200) ok(`publisher "${pkg.publisher}" is registered on the VS Code Marketplace`);
-    else if (status === 0) warn(`could not reach the Marketplace to check publisher "${pkg.publisher}"`);
+    // Open VSX only - the VS Code Marketplace is deliberately not a target.
+    // It authenticates publishers solely with an Azure DevOps PAT, and the
+    // editors this is built for (Cursor, Windsurf, VSCodium, Gitpod) cannot
+    // install from it anyway.
+    const status = await head(`https://open-vsx.org/api/${pkg.publisher}`);
+    if (status === 200) ok(`namespace "${pkg.publisher}" is claimed on Open VSX`);
+    else if (status === 0) warn(`could not reach Open VSX to check namespace "${pkg.publisher}"`);
     else
       fail(
-        `publisher "${pkg.publisher}" is not registered (HTTP ${status})`,
-        'create it at https://marketplace.visualstudio.com/manage, or change "publisher"'
+        `namespace "${pkg.publisher}" is not claimed on Open VSX (HTTP ${status})`,
+        `claim it with: npx ovsx create-namespace ${pkg.publisher} -p $OVSX_PAT`
       );
   }
 
