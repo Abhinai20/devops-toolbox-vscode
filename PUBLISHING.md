@@ -11,13 +11,24 @@ Microsoft-account path. That account requirement buys nothing here:
 
 | Registry | Who installs from it | Auth |
 |---|---|---|
-| **Open VSX** | **Cursor**, VSCodium, Windsurf, Gitpod, Theia | GitHub |
+| **Open VSX** | **Antigravity IDE**, Cursor, VSCodium, Windsurf, Gitpod, Theia | GitHub |
 | VS Code Marketplace | Microsoft's VS Code only | Azure DevOps PAT |
 
-You use **Cursor**, which cannot install from the Marketplace at all. So the
-registry that needs an Azure account is the one registry your own editor
-cannot read. Open VSX also has far less search competition — for a project
-whose whole point is borrowing distribution, it is the one that matters.
+You use **Antigravity IDE**. This is not a guess — its own
+`resources/app/product.json` (version 1.107.0) reads:
+
+```json
+"extensionsGallery": {
+  "serviceUrl": "https://open-vsx.org/vscode/gallery",
+  "itemUrl": "https://open-vsx.org/vscode/item"
+}
+```
+
+Open VSX **is** Antigravity's marketplace. Microsoft's terms also bar VS Code
+forks from using the Marketplace at all, so the registry that needs an Azure
+account is one your editor could not read even if you had the account. Open
+VSX additionally has far less search competition — for a project whose whole
+point is borrowing distribution, it is the one that matters.
 
 If you ever want the Marketplace too, it is additive: create the Azure DevOps
 org then, and run `npx @vscode/vsce publish` alongside. Nothing here blocks it.
@@ -26,8 +37,11 @@ org then, and run `npx @vscode/vsce publish` alongside. Nothing here blocks it.
 
 1. Sign in at <https://open-vsx.org> with **GitHub**.
 2. You will be asked to sign the **Eclipse Foundation Publisher Agreement**.
-   This needs a free Eclipse account with the same email as your GitHub
-   account — one form, no payment, no Microsoft or Azure anything.
+   To be clear about what this is not: the Eclipse Foundation is the
+   non-profit that *operates Open VSX*. This is a one-page web form and a
+   free account — it does not involve the Eclipse IDE, and it changes
+   nothing about using Antigravity. One form, no payment, no Microsoft or
+   Azure anything.
 3. Settings → Access Tokens → generate one. Treat it like a password; **don't
    paste it into a chat window**. Put it in your environment instead:
 
@@ -49,6 +63,13 @@ Preflight checks this and fails until it exists.
 
 ```sh
 npm run publish          # build + test + preflight, then ovsx publish
+```
+
+To install a local build into Antigravity without publishing:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Antigravity IDE\bin\antigravity-ide.cmd" `
+    --install-extension devops-toolbox-0.1.0.vsix --force
 ```
 
 If `ovsx` does not pick the token up from the environment, pass it

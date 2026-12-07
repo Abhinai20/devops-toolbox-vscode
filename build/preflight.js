@@ -44,8 +44,9 @@ function head(url) {
   } else {
     // Open VSX only - the VS Code Marketplace is deliberately not a target.
     // It authenticates publishers solely with an Azure DevOps PAT, and the
-    // editors this is built for (Cursor, Windsurf, VSCodium, Gitpod) cannot
-    // install from it anyway.
+    // editors this is built for cannot install from it anyway. Antigravity
+    // IDE 1.107.0 ships extensionsGallery.serviceUrl = open-vsx.org/vscode/gallery;
+    // Cursor, Windsurf, VSCodium and Gitpod are the same story.
     const status = await head(`https://open-vsx.org/api/${pkg.publisher}`);
     if (status === 200) ok(`namespace "${pkg.publisher}" is claimed on Open VSX`);
     else if (status === 0) warn(`could not reach Open VSX to check namespace "${pkg.publisher}"`);
