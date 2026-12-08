@@ -6,9 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { JSDOM, VirtualConsole } = require('jsdom');
-
-const MEDIA = path.resolve(__dirname, '..', 'media');
+const { loadWebview, MEDIA } = require('./dom');
 
 let failures = 0;
 function check(name, condition, detail) {
@@ -20,31 +18,7 @@ function check(name, condition, detail) {
   }
 }
 
-// Mermaid is a 3.5MB browser bundle that needs a layout engine jsdom doesn't
-// have. The build already proves the file is wired in; stub it so the rest of
-// app.js can be exercised.
-const SKIP_VENDOR = new Set(['mermaid.min.js']);
-
-const errors = [];
-const virtualConsole = new VirtualConsole();
-virtualConsole.on('jsdomError', (e) => errors.push(e.message));
-virtualConsole.on('error', (...args) => errors.push(args.join(' ')));
-
-let html = fs.readFileSync(path.join(MEDIA, 'toolbox.html'), 'utf8');
-html = html.split('%%ROOT%%').join('.').replace('%%CSP%%', "default-src 'none'");
-// Inline every local script so jsdom doesn't need a web server.
-html = html.replace(/<script src="\.\/([^"]+)"><\/script>/g, (full, rel) => {
-  const file = path.basename(rel);
-  if (SKIP_VENDOR.has(file)) return '<script>window.mermaid = { initialize() {}, render: async () => ({ svg: "<svg/>" }) };</script>';
-  const code = fs.readFileSync(path.join(MEDIA, rel), 'utf8');
-  return `<script>\n${code}\n</script>`;
-});
-// The shim calls this; the real one is injected by VS Code.
-html = html.replace('<body>', '<body>\n<script>window.acquireVsCodeApi = () => ({ postMessage() {}, getState: () => null, setState() {} });</script>');
-
-const dom = new JSDOM(html, { runScripts: 'dangerously', virtualConsole, url: 'https://localhost/' });
-const { window } = dom;
-const doc = window.document;
+const { window, doc, errors } = loadWebview();
 const $ = (sel) => doc.querySelector(sel);
 
 console.log('\nDocument');

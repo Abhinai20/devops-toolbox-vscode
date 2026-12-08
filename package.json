@@ -45,9 +45,10 @@
     "build": "node build/build.js && node build/icon.js",
     "package": "npm run build && npm test && npx --yes @vscode/vsce package",
     "publish": "npm run build && npm test && npm run preflight && npx --yes ovsx publish",
-    "test": "node build/test.js",
+    "test": "node build/test.js && node build/tools-test.js",
     "preflight": "node build/preflight.js",
-    "publish:namespace": "npx --yes ovsx create-namespace abhinai20"
+    "publish:namespace": "npx --yes ovsx create-namespace abhinai20",
+    "test:tools": "node build/tools-test.js"
   },
   "repository": {
     "type": "git",
