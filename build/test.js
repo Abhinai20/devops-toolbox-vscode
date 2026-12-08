@@ -82,11 +82,6 @@ function activate(tool) {
 }
 check('clicking a nav button shows that panel', activate('jwt'));
 check('only one panel is visible after switching', doc.querySelectorAll('.tool-panel.active').length === 1);
-check('a "Related tools" link switches panels too', (() => {
-  const link = doc.querySelector('#panel-jwt .related-tools a');
-  link.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
-  return doc.querySelectorAll('.tool-panel.active').length === 1;
-})());
 check('the quick pick\'s activate message switches panels', (() => {
   window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'activate', tool: 'cidr' } }));
   return doc.getElementById('panel-cidr').classList.contains('active');

@@ -2119,3 +2119,164 @@ bind('nav-filter', 'input', (e) => {
     try { localStorage.setItem('toolbox-theme', next); } catch (err) { /* private mode */ }
   });
 })();
+
+// ---------- 3D: pointer-tracked card tilt + drifting wireframe cubes ----------
+// Pure DOM and CSS transforms: no library, no network, so this works unchanged
+// inside the extension webview under connect-src 'none'. The whole thing
+// no-ops under prefers-reduced-motion.
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  // --- the backdrop: three slowly tumbling wireframe cubes -------------------
+  function buildScene() {
+    if (document.querySelector('.scene-3d')) return;
+    var scene = document.createElement('div');
+    scene.className = 'scene-3d';
+    scene.setAttribute('aria-hidden', 'true');
+    // left/top/size/duration/delay per cube, kept off the reading column
+    // Positions sit in the visible gutters. The card spans roughly 335-1307px
+    // and the rail takes the first 292px, so anything between those is hidden
+    // behind opaque glass - which is where the first attempt put them.
+    var cubes = [
+      { l: '94%', t: '17%', s: 86, d: 26, delay: 0 },
+      { l: '32%', t: '88%', s: 68, d: 34, delay: -8 },
+      { l: '78%', t: '93%', s: 52, d: 22, delay: -15 }
+    ];
+    cubes.forEach(function (c) {
+      var cube = document.createElement('div');
+      cube.className = 'cube';
+      cube.style.left = c.l;
+      cube.style.top = c.t;
+      cube.style.width = c.s + 'px';
+      cube.style.height = c.s + 'px';
+      cube.style.animationDuration = c.d + 's';
+      cube.style.animationDelay = c.delay + 's';
+      cube.style.setProperty('--half', (c.s / 2) + 'px');
+      for (var i = 0; i < 6; i++) cube.appendChild(document.createElement('i'));
+      scene.appendChild(cube);
+    });
+    document.body.appendChild(scene);
+  }
+
+  // --- the card: tilt toward the pointer, with a highlight that follows ------
+  var MAX_TILT = 4.5;
+  var frame = null;
+  var card = null;
+
+  function activeCard() {
+    if (card && card.isConnected && card.classList.contains('active')) return card;
+    card = document.querySelector('.tool-panel.active');
+    return card;
+  }
+
+  function onMove(e) {
+    var el = activeCard();
+    if (!el) return;
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      // Clamp so a pointer far outside the card does not swing it wildly.
+      px = Math.max(-0.5, Math.min(0.5, px));
+      py = Math.max(-0.5, Math.min(0.5, py));
+      el.style.setProperty('--tilt-x', (-py * MAX_TILT).toFixed(2) + 'deg');
+      el.style.setProperty('--tilt-y', (px * MAX_TILT).toFixed(2) + 'deg');
+      el.style.setProperty('--shine-x', ((px + 0.5) * 100).toFixed(1) + '%');
+      el.style.setProperty('--shine-y', ((py + 0.5) * 100).toFixed(1) + '%');
+    });
+  }
+
+  function reset() {
+    var el = activeCard();
+    if (!el) return;
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
+  }
+
+  function start() {
+    buildScene();
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', reset);
+    // Switching tools swaps which panel is .active; drop the cached node.
+    document.addEventListener('click', function () { card = null; }, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+
+// ---------- Palette picker ----------
+// [data-theme] already decides the ground (light or dark). This adds
+// [data-palette] for the hue, so the two are independent: any of the six
+// palettes works in either ground. The choice is remembered per browser.
+(function () {
+  var PALETTES = [
+    { id: 'violet',   label: 'Violet',   swatch: '#7C3AED' },
+    { id: 'ocean',    label: 'Ocean',    swatch: '#0284C7' },
+    { id: 'emerald',  label: 'Emerald',  swatch: '#059669' },
+    { id: 'sunset',   label: 'Sunset',   swatch: '#EA580C' },
+    { id: 'rose',     label: 'Rose',     swatch: '#E11D48' },
+    { id: 'graphite', label: 'Graphite', swatch: '#475569' }
+  ];
+  var KEY = 'toolbox-palette';
+  var root = document.documentElement;
+
+  function apply(id) {
+    root.setAttribute('data-palette', id);
+    var dots = document.querySelectorAll('.palette-dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].setAttribute('aria-pressed', String(dots[i].dataset.palette === id));
+    }
+    try { localStorage.setItem(KEY, id); } catch (err) { /* private mode */ }
+  }
+
+  function current() {
+    var stored = null;
+    try { stored = localStorage.getItem(KEY); } catch (err) { /* private mode */ }
+    for (var i = 0; i < PALETTES.length; i++) {
+      if (PALETTES[i].id === stored) return stored;
+    }
+    return 'violet';
+  }
+
+  function build() {
+    var brand = document.querySelector('.nav-brand');
+    if (!brand || document.querySelector('.palette-row')) return;
+
+    var row = document.createElement('div');
+    row.className = 'palette-row';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Colour palette');
+
+    PALETTES.forEach(function (p) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'palette-dot';
+      dot.dataset.palette = p.id;
+      dot.style.setProperty('--swatch', p.swatch);
+      dot.title = p.label;
+      dot.setAttribute('aria-label', p.label + ' palette');
+      dot.setAttribute('aria-pressed', 'false');
+      dot.addEventListener('click', function () { apply(p.id); });
+      row.appendChild(dot);
+    });
+
+    brand.appendChild(row);
+    apply(current());
+  }
+
+  // Set the attribute before paint so there is no flash of the default hue.
+  root.setAttribute('data-palette', current());
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+  } else {
+    build();
+  }
+})();
