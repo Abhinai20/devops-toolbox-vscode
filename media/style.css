@@ -1303,3 +1303,120 @@ main > * {
   .io-col pre { min-height: 150px; }
   .panel-header { flex-direction: column; }
 }
+
+/* --- Column alignment -----------------------------------------------------
+   The two IO columns did not line up: a left column holds a bare <label>
+   while the right holds a label + "Copy" row, which is taller, so the two
+   fields started at different heights and the columns ended at different
+   depths. Rather than edit 36 pages of markup, give every column the same
+   flex skeleton: a fixed-height head row, a field that flexes to fill, and
+   any button pinned to the bottom. Columns then stretch to equal height and
+   the fields align regardless of what the head row contains. */
+.tool-grid { align-items: stretch; }
+
+.io-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The head row: a plain label, or a label sitting next to a small button. */
+.io-col > label,
+.io-col > div:first-child:has(> label) {
+  min-height: 34px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+/* The field fills whatever height the taller column sets. */
+.io-col > textarea,
+.io-col > .result-box,
+.io-col > pre,
+.io-col > .syn-result {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* Actions sit at the foot of the column, level across both. */
+.io-col > .primary-btn,
+.io-col > .secondary-btn,
+.io-col > .btn-row {
+  margin-top: auto;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+/* Browsers without :has() still get aligned fields; only the head row may
+   differ by a few pixels, which is the pre-existing behaviour. */
+@supports not (selector(:has(*))) {
+  .io-col > label { min-height: 34px; }
+}
+
+/* --- Reference accordions --------------------------------------------------
+   The per-tool reference sections are the thin-content fix and stay in the
+   DOM, but they no longer compete with the tool for attention: closed by
+   default, opened by anyone who wants the depth. */
+.ref-block {
+  margin: 10px 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.ref-block + .ref-block { margin-top: 8px; }
+.ref-block:hover { border-color: var(--border-hover); box-shadow: var(--shadow-sm); }
+.ref-block[open] { box-shadow: var(--shadow-sm); }
+
+.ref-block > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 13px 16px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.ref-block > summary::-webkit-details-marker { display: none; }
+.ref-block > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+  transition: transform var(--dur) var(--ease);
+}
+.ref-block[open] > summary::before { transform: rotate(45deg); }
+.ref-block > summary:hover { color: var(--accent); background: var(--bg-panel-hover); }
+
+.ref-body {
+  padding: 2px 16px 16px;
+  animation: ref-open 0.3s var(--ease);
+}
+.ref-body > *:first-child { margin-top: 0; }
+.ref-body p,
+.ref-body ul,
+.ref-body ol { max-width: 74ch; }
+.ref-body h3 {
+  font-size: 1.02rem;
+  margin: 1.4em 0 0.4em;
+  color: var(--text);
+}
+@keyframes ref-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ref-body { animation: none; }
+}
