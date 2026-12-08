@@ -1421,6 +1421,64 @@ main > * {
 /* Mode pills get a little air from the description without a gap. */
 .mode-btn-row { margin: 0 0 18px; }
 
+/* --- Keyboard navigation, resume link, copy buttons ----------------------- */
+.tab-btn.kb-active {
+  background: var(--bg-panel-hover);
+  border-color: var(--border-hover) !important;
+  box-shadow: var(--glow-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.resume-link {
+  display: block;
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--glass-sheen);
+  color: var(--text);
+  font-size: 0.82rem;
+  text-decoration: none;
+  text-align: left;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.resume-link span {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.resume-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
+  box-shadow: var(--glow-soft);
+  color: var(--accent);
+}
+
+/* The head row the copy button is injected into, when a column had only a
+   bare <label>. Matches the hand-written label+button rows already in the
+   markup so both look identical. */
+.io-head {
+  min-height: 34px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+.io-head > label { margin: 0; }
+
+.copy-out-btn {
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+.copy-out-btn:disabled { opacity: 0.75; cursor: default; }
+
 /* ===========================================================================
    PALETTES
    Six accent schemes, each independent of light/dark. [data-theme] sets the

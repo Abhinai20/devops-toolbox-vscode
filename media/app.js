@@ -2280,3 +2280,226 @@ bind('nav-filter', 'input', (e) => {
     build();
   }
 })();
+
+// ---------- Keyboard nav, shareable links, copy buttons, resume, offline ----------
+// Everything here is additive and defensive: each block finds its own elements
+// and returns quietly if the page does not have them, so the 36 tool pages and
+// the index all run the same code. None of it touches tool logic.
+(function () {
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+
+  function store(key, value) {
+    try { localStorage.setItem(key, value); } catch (err) { /* private mode */ }
+  }
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (err) { return null; }
+  }
+
+  var panel = $('.tool-panel.active');
+  var toolId = panel ? (panel.id || '').replace(/^panel-/, '') : '';
+
+  // ---------------------------------------------------------------- 1. keyboard
+  // "/" focuses the filter from anywhere; arrows walk the visible tools; Enter
+  // opens the highlighted one; Escape clears and steps back out.
+  (function keyboard() {
+    var filter = $('#nav-filter');
+    if (!filter) return;
+
+    function visibleLinks() {
+      return $$('.tab-btn').filter(function (a) {
+        return a.offsetParent !== null && getComputedStyle(a).display !== 'none';
+      });
+    }
+
+    function highlight(list, idx) {
+      list.forEach(function (a, i) { a.classList.toggle('kb-active', i === idx); });
+      if (list[idx]) list[idx].scrollIntoView({ block: 'nearest' });
+    }
+
+    var cursor = -1;
+
+    document.addEventListener('keydown', function (e) {
+      var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+
+      if (e.key === '/' && !typing) {
+        e.preventDefault();
+        filter.focus();
+        filter.select();
+        return;
+      }
+
+      if (document.activeElement !== filter) return;
+
+      var list = visibleLinks();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!list.length) return;
+        e.preventDefault();
+        cursor = e.key === 'ArrowDown'
+          ? (cursor + 1) % list.length
+          : (cursor <= 0 ? list.length - 1 : cursor - 1);
+        highlight(list, cursor);
+      } else if (e.key === 'Enter') {
+        var target = list[cursor] || list[0];
+        if (target && target.href) { e.preventDefault(); window.location.href = target.href; }
+      } else if (e.key === 'Escape') {
+        if (filter.value) {
+          filter.value = '';
+          filter.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          filter.blur();
+        }
+        cursor = -1;
+        highlight(list, -1);
+      }
+    });
+
+    // Typing a new filter invalidates the cursor.
+    filter.addEventListener('input', function () {
+      cursor = -1;
+      $$('.tab-btn.kb-active').forEach(function (a) { a.classList.remove('kb-active'); });
+    });
+  })();
+
+  // ------------------------------------------------------- 2. shareable input
+  // ?q= carries the main input so a link can arrive with the content loaded.
+  // Capped: a URL is not a file host, and browsers start truncating past ~2000.
+  var Q_LIMIT = 1800;
+  var primary = panel ? $('textarea', panel) : null;
+
+  (function shareable() {
+    if (!primary) return;
+
+    try {
+      var incoming = new URLSearchParams(window.location.search).get('q');
+      if (incoming) {
+        primary.value = incoming;
+        primary.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } catch (err) { /* malformed query, ignore */ }
+
+    var timer = null;
+    primary.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        try {
+          var url = new URL(window.location.href);
+          var v = primary.value;
+          if (v && v.length <= Q_LIMIT) url.searchParams.set('q', v);
+          else url.searchParams.delete('q');
+          history.replaceState(null, '', url);
+        } catch (err) { /* history blocked */ }
+      }, 450);
+    });
+  })();
+
+  // --------------------------------------------------------- 3. copy buttons
+  // Every output gets one, not just the Rephraser.
+  (function copyButtons() {
+    if (!panel) return;
+
+    function label(btn, text) {
+      var old = btn.textContent;
+      btn.textContent = text;
+      btn.disabled = true;
+      setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1400);
+    }
+
+    function copy(text, btn) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          function () { label(btn, 'Copied'); },
+          function () { label(btn, 'Press Ctrl+C'); }
+        );
+        return;
+      }
+      // Fallback for http:// and older engines.
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); label(btn, 'Copied'); }
+      catch (err) { label(btn, 'Press Ctrl+C'); }
+      document.body.removeChild(ta);
+    }
+
+    $$('.io-col', panel).forEach(function (col) {
+      var out = col.querySelector('.result-box, pre, .syn-result');
+      if (!out) return;
+      if (col.querySelector('.copy-out-btn') || col.querySelector('[id$="copy-btn"]')) return;
+
+      var head = col.querySelector('label') ? col.querySelector('label').parentNode : null;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'secondary-btn copy-out-btn';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', function () {
+        var text = (out.innerText || out.textContent || '').trim();
+        if (text) copy(text, btn);
+      });
+
+      // Sit next to the label when there is a head row, else above the output.
+      var lbl = col.querySelector('label');
+      if (lbl && head && head.classList && head.classList.contains('io-col')) {
+        // bare label: wrap it so the button can sit beside it
+        var row = document.createElement('div');
+        row.className = 'io-head';
+        lbl.parentNode.insertBefore(row, lbl);
+        row.appendChild(lbl);
+        row.appendChild(btn);
+      } else if (lbl && lbl.parentNode) {
+        lbl.parentNode.appendChild(btn);
+      } else {
+        col.insertBefore(btn, out);
+      }
+    });
+  })();
+
+  // ------------------------------------------------------------- 4. last tool
+  // Tools live on their own pages, so "resume" is a link on the index rather
+  // than a panel switch.
+  (function lastTool() {
+    var KEY = 'toolbox-last-tool';
+    var onToolPage = /\/tools\//.test(window.location.pathname);
+
+    if (onToolPage && toolId) {
+      var name = $('.panel-header h1');
+      store(KEY, JSON.stringify({
+        id: toolId,
+        href: window.location.pathname.split('/').pop(),
+        name: name ? name.textContent.trim() : toolId
+      }));
+      return;
+    }
+
+    var raw = read(KEY);
+    if (!raw) return;
+    var last;
+    try { last = JSON.parse(raw); } catch (err) { return; }
+    if (!last || !last.href || !last.name) return;
+
+    var brand = $('.nav-brand');
+    if (!brand || $('.resume-link')) return;
+
+    var a = document.createElement('a');
+    a.className = 'resume-link';
+    a.href = 'tools/' + last.href;
+    a.innerHTML = '<span>Continue</span> ' + last.name;
+    brand.appendChild(a);
+  })();
+
+  // ---------------------------------------------------------------- 5. offline
+  // The site's whole claim is that it works without the network. Registering a
+  // service worker makes that true of the page itself, not just the tools.
+  // Skipped inside the extension webview, which has no network to lose.
+  (function offline() {
+    if (!('serviceWorker' in navigator)) return;
+    if (!/^https?:$/.test(window.location.protocol)) return;
+    var base = window.location.pathname.replace(/\/tools\/[^/]*$/, '/').replace(/[^/]*$/, '');
+    navigator.serviceWorker.register(base + 'sw.js', { scope: base })
+      .catch(function () { /* offline support is a bonus, never a blocker */ });
+  })();
+})();
