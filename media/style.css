@@ -737,10 +737,17 @@ body::after {
   border-right: 1px solid var(--border);
   box-shadow: var(--shadow-lg), var(--glass-edge);
 }
+/* .nav-brand is position:sticky, so it MUST be opaque: a transparent fill
+   lets the tool list scroll through it. Layering the translucent panel colour
+   over the solid --bg keeps the rail’s exact tone in every palette while the
+   composite stays fully opaque. */
 .nav-brand {
-  background: transparent;
+  background:
+    linear-gradient(var(--bg-panel), var(--bg-panel)),
+    var(--bg);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
+  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.35);
 }
 
 .logo {
