@@ -1,8 +1,26 @@
 # Publishing
 
-`npm run preflight` checks everything that can be checked without an account.
+> **Current channel: GitHub Releases, not Open VSX.** As of 2026-12-09 the
+> Eclipse Publisher Agreement would not go through, and it is an
+> account-identity step no script can complete. Releases is where 0.1.1 and
+> later ship from. The Open VSX material below is kept because the reasoning
+> about *which registry* is still correct — only the account step is blocked.
+>
+> **To cut a release:** `npm run package && npm run release`. It takes the
+> notes from this version's `CHANGELOG.md` section and refuses to overwrite a
+> tag that already exists, so bump `version` in `package.json` first.
+>
+> **What this channel costs:** discovery. Nobody browses Releases. It makes the
+> extension installable and linkable, not findable. If that turns out to be the
+> binding constraint, the next option is an npm/`npx` CLI — npm needs only an
+> email signup, no agreement.
 
-## One registry: Open VSX
+`npm run preflight` checks everything that can be checked without an account.
+It only treats an unclaimed Open VSX namespace as a blocker when run as
+`node build/preflight.js --openvsx` (which is what `npm run publish` does); for
+a GitHub Release it is a warning.
+
+## One registry, if the agreement ever clears: Open VSX
 
 **The VS Code Marketplace is deliberately not a target.** It is the only
 registry Microsoft runs, and it authenticates publishers with nothing but an
