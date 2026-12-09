@@ -6,6 +6,22 @@ The utilities you'd normally paste half a production config into a random websit
 
 Works offline. No account, no telemetry, no configuration.
 
+## Installing
+
+Download the latest `.vsix` from [Releases](https://github.com/Abhinai20/devops-toolbox-vscode/releases/latest), then:
+
+```sh
+# Antigravity IDE
+antigravity-ide --install-extension devops-toolbox-0.1.1.vsix
+
+# Cursor / VSCodium / Windsurf
+cursor --install-extension devops-toolbox-0.1.1.vsix
+```
+
+Or from the editor: **Extensions** → **…** menu → **Install from VSIX…**
+
+Prefer not to install anything? The same 36 tools run in a browser at [the web version](https://abhinai20.github.io/devops-toolbox/), offline after first load.
+
 ## Using it
 
 Two commands, from the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
@@ -58,7 +74,7 @@ npm run package # produce the .vsix
 
 ## Support this extension
 
-It is free, MIT-licensed, and has no telemetry, no ads and no paid tier. If it saves you a trip to a paste-your-token-into-a-website tool, you can [sponsor it on GitHub](https://github.com/sponsors/Abhinai20).
+It is free, MIT-licensed, and has no telemetry, no ads and no paid tier. If it saves you a trip to a paste-your-token-into-a-website tool, the useful things you can do are star the repo, [open an issue](https://github.com/Abhinai20/devops-toolbox-vscode/issues) when a tool gets something wrong, or tell someone who'd use it.
 
 Found a bug or want a 37th tool? [Open an issue](https://github.com/Abhinai20/devops-toolbox-vscode/issues).
 

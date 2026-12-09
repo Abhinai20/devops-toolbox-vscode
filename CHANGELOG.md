@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Removed the `sponsor` link. GitHub Sponsors is not enabled on this account, so the editor's Sponsor button led to a 404.
+- README now says how to install the extension, and points at the web version for anyone who'd rather not install anything.
+- `npm run release` cuts the GitHub Release and attaches the `.vsix`, with the notes taken from this file.
+
 ## 0.1.0
 
 First release. 36 tools, all running locally in a webview with `connect-src 'none'`.

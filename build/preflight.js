@@ -11,6 +11,11 @@ const https = require('https');
 
 const pkg = require('../package.json');
 
+// Which channel this is a preflight for. GitHub Releases is the live channel;
+// Open VSX is blocked on the Eclipse Publisher Agreement, so its namespace
+// check must not fail a release build. `npm run publish` sets this back.
+const TARGET = process.argv.includes('--openvsx') ? 'openvsx' : 'release';
+
 let failures = 0;
 let warnings = 0;
 function fail(msg, fix) {
@@ -50,11 +55,12 @@ function head(url) {
     const status = await head(`https://open-vsx.org/api/${pkg.publisher}`);
     if (status === 200) ok(`namespace "${pkg.publisher}" is claimed on Open VSX`);
     else if (status === 0) warn(`could not reach Open VSX to check namespace "${pkg.publisher}"`);
-    else
+    else if (TARGET === 'openvsx')
       fail(
         `namespace "${pkg.publisher}" is not claimed on Open VSX (HTTP ${status})`,
         `claim it with: npx ovsx create-namespace ${pkg.publisher} -p $OVSX_PAT`
       );
+    else warn(`namespace "${pkg.publisher}" is unclaimed on Open VSX — irrelevant to a GitHub Release`);
   }
 
   if (pkg.repository && pkg.repository.url) {
