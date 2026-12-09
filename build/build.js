@@ -317,4 +317,4 @@ if (fs.existsSync(readmeFile)) {
 }
 
 console.log(`Built media/toolbox.html — ${included.length} tools`);
-for (const [tool, why] of Object.entries(EXCLUDE)) console.log(`  excluded ${tool}: ${why}`);
+for (const [tool, why] of Object.entries(EXCLUDE)) console.log(`  excluded ${tool}: ${why.reason}`);

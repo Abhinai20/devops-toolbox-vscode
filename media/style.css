@@ -1096,6 +1096,20 @@ pre,
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
+.footer-links {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: center;
+}
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.footer-links a:hover,
+.footer-links a:focus-visible { color: var(--text); }
 
 /* --- Scrollbars ------------------------------------------------------------ */
 .tool-nav::-webkit-scrollbar,

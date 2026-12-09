@@ -1,5 +1,12 @@
 # DevOps Toolbox — 36 offline tools for VS Code
 
+[![Latest release](https://img.shields.io/github/v/release/Abhinai20/devops-toolbox-vscode?label=release)](https://github.com/Abhinai20/devops-toolbox-vscode/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Abhinai20/devops-toolbox-vscode/total?label=downloads)](https://github.com/Abhinai20/devops-toolbox-vscode/releases)
+[![License: MIT](https://img.shields.io/github/license/Abhinai20/devops-toolbox-vscode)](LICENSE)
+[![No network](https://img.shields.io/badge/network-none-success)](#privacy)
+
+**[Try all 36 in your browser](https://abhinai20.github.io/devops-toolbox/)** · **[Install the extension](https://github.com/Abhinai20/devops-toolbox-vscode/releases/latest)**
+
 The utilities you'd normally paste half a production config into a random website to use — JWT decoder, cron explainer, CIDR calculator, YAML/JSON/Terraform/Kubernetes linters — running inside your editor instead.
 
 **Nothing you paste leaves your machine.** The webview's Content-Security-Policy sets `connect-src 'none'`, so there is no origin any script in this extension could send data to, and no tool that tries. That is the whole point: the token you're debugging is usually a real token, and the manifest is usually a real manifest.
