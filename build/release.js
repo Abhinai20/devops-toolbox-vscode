@@ -10,6 +10,7 @@
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const pkg = require('../package.json');
@@ -64,12 +65,16 @@ Or from the editor: **Extensions** → **…** menu → **Install from VSIX…**
 `;
 
 const notes = `${section.replace(/^\S+\s*/, '').trim()}\n${install}\nMIT licensed.`;
-const notesFile = path.join(require('os').tmpdir(), `release-notes-${pkg.version}.md`);
+const notesFile = path.join(os.tmpdir(), `release-notes-${pkg.version}.md`);
 fs.writeFileSync(notesFile, notes);
 
 gh(['release', 'create', tag, vsix, '--title', `DevOps Toolbox ${pkg.version}`, '--notes-file', notesFile], {
   stdio: 'inherit',
 });
-fs.unlinkSync(notesFile);
+try {
+  fs.unlinkSync(notesFile);
+} catch {
+  // a leftover temp file is not worth failing a published release over
+}
 
 console.log(`\nReleased ${tag}.`);
