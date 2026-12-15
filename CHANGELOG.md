@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **`devops-toolbox-cli` on npm.** The same 36 tools as a command line program,
+  reading an argument or stdin so they compose with pipes. GitHub Releases makes
+  the extension installable but not findable; npm is a shelf that does not
+  require anyone to be told about it first.
+- The table that says how to drive each tool moved to `build/tool-specs.js`, so
+  the correctness harness and the CLI share one definition and cannot drift.
+  `npm run test:cli` covers the CLI's own surface - parsing, stdin, exit codes.
+
 ## 0.1.1
 
 - Removed the `sponsor` link. GitHub Sponsors is not enabled on this account, so the editor's Sponsor button led to a 404.

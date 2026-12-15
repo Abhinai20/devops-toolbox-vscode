@@ -1,3 +1,5 @@
 node_modules/
 *.vsix
 media/harness.html
+cli/runtime/
+cli/node_modules/

@@ -13,6 +13,20 @@ The utilities you'd normally paste half a production config into a random websit
 
 Works offline. No account, no telemetry, no configuration.
 
+## Or run it from the terminal
+
+The same 36 tools ship as a CLI, so they compose with the pipes you already use:
+
+```sh
+npx devops-toolbox-cli cidr 10.0.0.0/24
+cat deploy.yaml | npx devops-toolbox-cli k8slint
+npx devops-toolbox-cli list
+```
+
+It is the same built document driven headlessly - not a reimplementation - so a
+tool cannot answer differently in your terminal than in your editor. See
+[`cli/README.md`](cli/README.md).
+
 ## Installing
 
 Download the latest `.vsix` from [Releases](https://github.com/Abhinai20/devops-toolbox-vscode/releases/latest), then:
